@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Compass, Lock, User } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { API_BASE } from "../services/api";
 import { Navbar } from "../Components/Navbar";
 import { Button } from "../Components/UI/Button";
 import { SketchParticles } from "../Components/UI/SketchParticles";
@@ -153,7 +154,7 @@ export const Login: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                window.location.href = "http://localhost:5000/api/v1/auth/google";
+                window.location.href = `${API_BASE}/auth/google`;
               }}
               className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-(--border-strong) bg-(--bg-surface-elevated) hover:bg-(--border-subtle) text-(--text-primary) font-semibold text-xs transition-colors shadow-sm cursor-pointer"
             >

@@ -100,7 +100,12 @@ UserRoutes.post("/login", async (req: any, res: Response) => {
       }
 
       if (!user) {
-        return res.status(401).json({ message: "Invalid email/username or password" });
+        const hasOnlyGoogleAccounts = candidates.every((c) => !c.password);
+        return res.status(401).json({
+          message: hasOnlyGoogleAccounts
+            ? "This account was created with Google sign-in. Please log in with Google."
+            : "Invalid email/username or password",
+        });
       }
     }
 
@@ -263,6 +268,28 @@ UserRoutes.put("/password", UserMiddleware, async (req: AuthRequest, res: Respon
   }
 });
 
+// Helper: Safely end Passport login and destroy the session before responding
+function destroyUserSession(req: any, res: Response, statusCode: number, body: Record<string, any>) {
+  const finish = () => {
+    res.clearCookie("connect.sid");
+    return res.status(statusCode).json(body);
+  };
+
+  const destroySession = () => {
+    if (req.session) {
+      req.session.destroy(() => finish());
+    } else {
+      finish();
+    }
+  };
+
+  if (typeof req.logout === "function") {
+    req.logout(() => destroySession());
+  } else {
+    destroySession();
+  }
+}
+
 // DELETE /account - Permanently delete account and associated drawings
 UserRoutes.delete("/account", UserMiddleware, async (req: AuthRequest, res: Response) => {
   try {
@@ -279,11 +306,7 @@ UserRoutes.delete("/account", UserMiddleware, async (req: AuthRequest, res: Resp
     await InvitationModel.deleteMany({ inviterId: userId });
     await UserModel.findByIdAndDelete(userId);
 
-    req.logout?.(() => {});
-    req.session?.destroy?.(() => {});
-    res.clearCookie("connect.sid");
-
-    return res.status(200).json({
+    return destroyUserSession(req, res, 200, {
       message: "Account and all associated blueprints have been permanently deleted",
     });
   } catch (e: any) {
@@ -294,17 +317,7 @@ UserRoutes.delete("/account", UserMiddleware, async (req: AuthRequest, res: Resp
 
 // POST /logout - Log out and destroy session
 UserRoutes.post("/logout", (req: any, res: Response) => {
-  req.logout((err: any) => {
-    if (req.session) {
-      req.session.destroy(() => {
-        res.clearCookie("connect.sid");
-        return res.status(200).json({ message: "Logged out successfully" });
-      });
-    } else {
-      res.clearCookie("connect.sid");
-      return res.status(200).json({ message: "Logged out successfully" });
-    }
-  });
+  return destroyUserSession(req, res, 200, { message: "Logged out successfully" });
 });
 
 export default UserRoutes;

@@ -13,16 +13,16 @@ export const SignupSchema = z.object({
     .max(100, "Password must be at most 100 characters"),
   email: z
     .string()
-    .email("Invalid email format")
-    .max(100, "Email must be at most 100 characters")
     .trim()
-    .toLowerCase(),
+    .toLowerCase()
+    .email("Invalid email format")
+    .max(100, "Email must be at most 100 characters"),
   name: z.string().optional(),
 });
 
 export const LoginSchema = z.object({
   username: z.string().trim().optional(),
-  email: z.string().email().trim().toLowerCase().optional(),
+  email: z.string().trim().toLowerCase().email().optional(),
   password: z.string().min(1, "Password is required"),
 }).refine((data) => data.username || data.email, {
   message: "Either username or email is required",

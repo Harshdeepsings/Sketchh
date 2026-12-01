@@ -19,9 +19,12 @@ AuthRoutes.get(
 // GET /api/v1/auth/google/callback - Handle Google Callback
 AuthRoutes.get(
   "/google/callback",
-  passport.authenticate("google", {
-    failureRedirect: `${process.env.CLIENT_URL || "http://localhost:8080"}/login?error=oauth_authentication_failed`,
-  }),
+  (req, res, next) => {
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:8080";
+    passport.authenticate("google", {
+      failureRedirect: `${clientUrl}/login?error=oauth_authentication_failed`,
+    })(req, res, next);
+  },
   (req, res) => {
     // Explicitly wait for session to persist in MongoDB before redirecting!
     req.session.save((err) => {

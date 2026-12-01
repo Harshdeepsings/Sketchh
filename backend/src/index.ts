@@ -19,6 +19,7 @@ import { setupSocketIO } from "./SocketHandler";
 import { configurePassport } from "./passport";
 
 const app = express();
+app.set("trust proxy", 1); // Required behind reverse proxies for secure session cookies
 const server = http.createServer(app);
 
 // Cross-Origin Resource Sharing
@@ -44,10 +45,17 @@ app.use(express.json({ limit: "20mb" }));
 app.use(cookieParser());
 
 // Express Session Configuration using MongoDB Store
+const isProduction = process.env.NODE_ENV === "production";
+const clientUrl = process.env.CLIENT_URL || "";
+const isLocalHttpClient =
+  clientUrl.startsWith("http://localhost") || clientUrl.startsWith("http://127.0.0.1");
+const useSecureCookie = isProduction && !isLocalHttpClient;
+
 export const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || "sketchh-session-secret-key-2026",
   resave: false,
   saveUninitialized: false,
+  proxy: true,
   store: MongoStore.create({
     mongoUrl: process.env.MONGODB_URI as string,
     collectionName: "sessions",
@@ -56,8 +64,8 @@ export const sessionMiddleware = session({
   cookie: {
     maxAge: 14 * 24 * 60 * 60 * 1000, // 14 days
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: useSecureCookie,
+    sameSite: useSecureCookie ? "none" : "lax",
   },
 });
 
