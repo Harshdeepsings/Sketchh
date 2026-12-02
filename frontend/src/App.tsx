@@ -15,7 +15,6 @@ import InviteAccept from "./Pages/InviteAccept";
 import Terms from "./Pages/Terms";
 import Privacy from "./Pages/Privacy";
 import Profile from "./Pages/Profile";
-import AuthCallback from "./Pages/AuthCallback";
 
 // Fallback spinner while hero/landing loads
 const PageLoader: React.FC = () => (
@@ -55,7 +54,6 @@ export function App() {
             />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/auth/callback" element={<AuthCallback />} />
 
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />

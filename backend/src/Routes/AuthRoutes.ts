@@ -8,7 +8,7 @@ AuthRoutes.get(
   "/google",
   (req, res, next) => {
     if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
-      const clientUrl = process.env.CLIENT_URL || "http://localhost:8080";
+      const clientUrl = process.env.CLIENT_URL || "";
       return res.redirect(`${clientUrl}/login?error=google_oauth_not_configured`);
     }
     next();
@@ -20,7 +20,7 @@ AuthRoutes.get(
 AuthRoutes.get(
   "/google/callback",
   (req, res, next) => {
-    const clientUrl = process.env.CLIENT_URL || "http://localhost:8080";
+    const clientUrl = process.env.CLIENT_URL || "";
     passport.authenticate("google", {
       failureRedirect: `${clientUrl}/login?error=oauth_authentication_failed`,
     })(req, res, next);
@@ -28,7 +28,7 @@ AuthRoutes.get(
   (req, res) => {
     // Explicitly wait for session to persist in MongoDB before redirecting!
     req.session.save((err) => {
-      const clientUrl = process.env.CLIENT_URL || "http://localhost:8080";
+      const clientUrl = process.env.CLIENT_URL || "";
       if (err) {
         console.error("Google session save error:", err);
         return res.redirect(`${clientUrl}/login?error=session_save_failed`);

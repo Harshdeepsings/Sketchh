@@ -5,8 +5,19 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [tailwindcss(), react()],
   server: {
-    port: 8080,
+    port: Number(process.env.PORT) || 8080,
     strictPort: true,
+    proxy: {
+      '/api': {
+        target: process.env.VITE_BACKEND_URL || 'http://localhost:5000',
+        changeOrigin: true,
+      },
+      '/socket.io': {
+        target: process.env.VITE_BACKEND_URL || 'http://localhost:5000',
+        ws: true,
+        changeOrigin: true,
+      },
+    },
   },
   build: {
     chunkSizeWarningLimit: 1500,

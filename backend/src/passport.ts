@@ -22,7 +22,7 @@ export function configurePassport(): typeof passport {
   const googleClientId = process.env.GOOGLE_CLIENT_ID;
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
   const googleCallbackUrl =
-    process.env.GOOGLE_CALLBACK_URL || "http://localhost:5000/api/v1/auth/google/callback";
+    process.env.GOOGLE_CALLBACK_URL || "/api/v1/auth/google/callback";
 
   if (googleClientId && googleClientSecret) {
     passport.use(
@@ -31,6 +31,7 @@ export function configurePassport(): typeof passport {
           clientID: googleClientId,
           clientSecret: googleClientSecret,
           callbackURL: googleCallbackUrl,
+          proxy: true,
         },
         async (_accessToken, _refreshToken, profile, done) => {
           try {

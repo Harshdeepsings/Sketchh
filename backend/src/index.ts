@@ -6,7 +6,6 @@ dotenv.config({ path: path.resolve(__dirname, "../.env") });
 import express from "express";
 import http from "http";
 import cors from "cors";
-import cookieParser from "cookie-parser";
 import session from "express-session";
 import MongoStore from "connect-mongo";
 import mongoose from "mongoose";
@@ -23,10 +22,7 @@ app.set("trust proxy", 1); // Required behind reverse proxies for secure session
 const server = http.createServer(app);
 
 // Cross-Origin Resource Sharing
-const allowedOrigins = [
-  process.env.CLIENT_URL || "http://localhost:8080",
-  "http://127.0.0.1:8080",
-];
+const allowedOrigins = process.env.CLIENT_URL ? [process.env.CLIENT_URL] : [];
 
 app.use(
   cors({
@@ -42,14 +38,11 @@ app.use(
 );
 
 app.use(express.json({ limit: "20mb" }));
-app.use(cookieParser());
 
 // Express Session Configuration using MongoDB Store
 const isProduction = process.env.NODE_ENV === "production";
 const clientUrl = process.env.CLIENT_URL || "";
-const isLocalHttpClient =
-  clientUrl.startsWith("http://localhost") || clientUrl.startsWith("http://127.0.0.1");
-const useSecureCookie = isProduction && !isLocalHttpClient;
+const useSecureCookie = isProduction && clientUrl.startsWith("https://");
 
 export const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || "sketchh-session-secret-key-2026",
@@ -108,7 +101,7 @@ async function startServer() {
     });
 
     server.listen(PORT, () => {
-      console.log(`Backend server running on http://localhost:${PORT}`);
+      console.log(`Backend server listening on port ${PORT}`);
     });
   } catch (err: any) {
     console.error("Server startup error:", err.message);

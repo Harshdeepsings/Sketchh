@@ -34,7 +34,7 @@ function getRandomColor(seed: string): string {
 export function setupSocketIO(server: http.Server, sessionMiddleware: any): Server {
   const io = new Server(server, {
     cors: {
-      origin: [process.env.CLIENT_URL || "http://localhost:8080", "http://127.0.0.1:8080"],
+      origin: process.env.CLIENT_URL ? [process.env.CLIENT_URL] : true,
       methods: ["GET", "POST"],
       credentials: true,
     },
